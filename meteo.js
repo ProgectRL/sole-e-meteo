@@ -55,6 +55,13 @@ export async function cercaLuoghi(nome) {
   }));
 }
 
+/** Il tempo con cui vestire il figurino: quello misurato, o se e' vecchio di oltre due ore quello previsto per l'ora attuale; null se manca. */
+export function perVestirsi(p, ms) {
+  const c = p.current; if (ms - p.preso < 2 * 36e5) return { gradi: c.apparent_temperature ?? c.temperature_2m, codice: c.weather_code, giorno: !!c.is_day, vento: c.wind_speed_10m };
+  const h = p.hourly, i = h.time.indexOf(oraLocale(ms, p.tz).slice(0, 13) + ':00');
+  return i < 0 ? null : { gradi: h.temperature_2m[i], codice: h.weather_code[i], giorno: !!h.is_day[i], vento: 0 };
+}
+
 /** Da previsioni gia' scaricate: le ore a passo di tre dopo adesso e i giorni dopo oggi. */
 export function prossime(p, ms, nOre = 5, nGiorni = 5) {
   const ora = oraLocale(ms, p.tz), h = p.hourly, g = p.daily, ore = [], giorni = [];

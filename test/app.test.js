@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { impronta } from '../strumenti/versione.js';
-import { prossime, oraLocale, tempo, icona } from '../meteo.js';
+import { omino, scegliAbiti } from '../omino.js';
+import { perVestirsi, prossime, oraLocale, tempo, icona } from '../meteo.js';
 const leggi = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 test('sw.js ha la versione dei file attuali (altrimenti: npm run versione)', () => {
@@ -36,4 +37,15 @@ test('ogni codice meteo WMO ha una descrizione e un disegno', () => {
   for (const c of [0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 97, 99]) {
     const t = tempo(c); assert.notEqual(t.testo, 'Dato non disponibile', String(c)); assert.match(icona(t.segno, false), /^<svg/);
   }
+});
+test('il figurino si veste secondo temperatura percepita e tempo', () => {
+  assert.deepEqual([-5, 3, 8, 15, 22, 30].map(gradi => scegliAbiti({ gradi, segno: 'sereno' }).abito), ['gelo', 'gelo', 'freddo', 'fresco', 'mite', 'caldo']);
+  assert.ok(scegliAbiti({ gradi: 8, segno: 'pioggia' }).ombrello); assert.ok(!scegliAbiti({ gradi: 0, segno: 'neve' }).ombrello); assert.ok(!scegliAbiti({ gradi: 28, segno: 'sereno', giorno: false }).occhiali);
+  for (const donna of [true, false]) for (const segno of ['sereno', 'poco', 'nuvole', 'nebbia', 'pioggia', 'rovesci', 'gelo', 'neve', 'temporale']) for (const gradi of [-5, 8, 15, 22, 30]) for (const vento of [0, 50])
+    assert.doesNotMatch(omino({ gradi, segno, donna, vento }), /undefined|NaN/);
+});
+test('con dati vecchi il figurino usa la previsione dell\'ora attuale', () => {
+  const ms = Date.parse('2026-12-27T12:20Z'), p = { tz: 'Europe/Rome', preso: ms - 6e4, current: { temperature_2m: 5, apparent_temperature: 2, weather_code: 3, is_day: 1, wind_speed_10m: 4 }, hourly: { time: ['2026-12-27T13:00'], temperature_2m: [9], weather_code: [61], is_day: [1] } };
+  assert.equal(perVestirsi(p, ms).gradi, 2); p.preso = ms - 3 * 36e5; assert.deepEqual(perVestirsi(p, ms), { gradi: 9, codice: 61, giorno: true, vento: 0 });
+  assert.equal(perVestirsi(p, ms + 5 * 36e5), null);
 });

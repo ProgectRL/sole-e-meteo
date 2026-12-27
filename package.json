@@ -1,1 +1,1 @@
-{ "name": "sole-e-meteo", "version": "1.1.0", "private": true, "type": "module", "scripts": { "test": "node --test", "versione": "node strumenti/versione.js" } }
+{ "name": "sole-e-meteo", "version": "1.2.0", "private": true, "type": "module", "scripts": { "test": "node --test", "versione": "node strumenti/versione.js" } }

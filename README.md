@@ -4,7 +4,7 @@ Schermata per un tablet sempre acceso, con tre riquadri legati a un solo luogo:
 
 - **Globo**: la rappresentazione 3D di [Globo terrestre](https://github.com/ProgectRL/globo-terrestre), centrata sul luogo, con giorno e notte, asse, eclittica e Luna all'ora attuale.
 - **Tempio solare**: la scena 3D di [Tempio solare](https://github.com/ProgectRL/tempio-solare), con le ombre dell'ora attuale. È disegnata per i luoghi fra l'equatore e 60° nord.
-- **Previsioni**: temperatura e tempo di adesso, prossime ore e prossimi giorni.
+- **Previsioni**: temperatura e tempo di adesso, prossime ore e prossimi giorni. Un figurino, uomo o donna a caso (cambia ogni dieci minuti), è vestito secondo la temperatura percepita e il tempo.
 
 L'unica scelta è il luogo: si tocca il nome nel riquadro delle previsioni e si cerca un comune o una città. La scelta resta salvata sul tablet.
 
@@ -32,6 +32,7 @@ Per pubblicare una versione nuova: aumenta `version` in `package.json` (è l'uni
 |---|---|
 | `app.js` | luogo, orologio, previsioni, ritmo degli aggiornamenti |
 | `meteo.js` | richieste a Open-Meteo, descrizioni e icone |
+| `omino.js` | i figurini, disegnati in SVG |
 | `globo.js` | il globo senza comandi |
 | `vista-tempio.js` | la scena del tempio senza comandi |
 | `sole.js`, `tempio.js` | gli stessi file di Tempio solare (cambia solo come trovano three.js) |

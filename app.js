@@ -1,6 +1,7 @@
 // Schermata per tablet: un solo luogo comanda globo, tempio e previsioni.
 import { sole, istante, oraSolare, oraAlba } from './sole.js';
 import * as meteo from './meteo.js';
+import { omino } from './omino.js';
 import { NUMERO } from './versione.js';
 
 const $ = id => document.getElementById(id);
@@ -28,9 +29,17 @@ function orologio() {
 
 // ---------- previsioni ----------
 const diQui = p => p && p.lat === luogo.lat && p.lon === luogo.lon;
+// uomo o donna, a caso, si cambia ogni dieci minuti
+let donna = Math.random() < .5, cambio = Date.now();
+function vesti(p) {
+  if (Date.now() - cambio > 595e3) { donna = Math.random() < .5; cambio = Date.now(); }
+  const v = p && meteo.perVestirsi(p, Date.now()); $('omino').hidden = !v;
+  if (v) $('omino').innerHTML = omino({ ...v, segno: meteo.tempo(v.codice).segno, donna });
+}
 function mostraMeteo() {
   const ore = $('ore'), giorni = $('giorni'), nota = $('nota'); ore.textContent = giorni.textContent = '';
   const p = diQui(dati) ? dati : null, eta = p ? Date.now() - p.preso : Infinity;
+  vesti(p);
   const c = eta < 2 * 36e5 ? p.current : null; // piu' vecchia di due ore non e' piu' «adesso»
   const t = c && meteo.tempo(c.weather_code);
   $('gradi').textContent = c ? gradi(c.temperature_2m) : '–';

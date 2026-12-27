@@ -1,0 +1,68 @@
+@font-face{font-family:Marcellus;src:url(font/marcellus-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Figtree;src:url(font/figtree-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Figtree;src:url(font/figtree-600.woff2) format('woff2');font-weight:600;font-display:swap}
+:root{color-scheme:dark;--fondo:#060a15;--blu:#123562;--chiaro:#1c4a86;--sole:#ffd23f;--tenue:#cfe0f5}
+*{box-sizing:border-box;min-width:0}
+/* tutto in proporzione allo schermo: si legge da lontano */
+html{font-size:clamp(13px,2.35vmin,30px)}
+html,body{height:100%}
+body{margin:0;background:var(--fondo);color:#fff;font:1rem/1.35 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+p,h2,ol,ul{margin:0;padding:0}ol,ul{list-style:none}[hidden]{display:none!important}
+main{display:grid;height:100vh;height:100dvh;gap:.5rem;padding:max(.5rem,env(safe-area-inset-top)) max(.5rem,env(safe-area-inset-right)) max(.5rem,env(safe-area-inset-bottom)) max(.5rem,env(safe-area-inset-left));grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr)}
+main>section{border-radius:.7rem;overflow:hidden;position:relative}
+.scena canvas{display:block;touch-action:none}
+#globo-stage{background:radial-gradient(90% 90% at 50% 45%,#1a2a4d 0%,#0b1326 60%,#080e1d 100%)}
+#globo{position:absolute;inset:0}
+#tempio-stage{background:#1d2c55}#tempio-stage canvas{width:100%;height:100%}
+.stelle{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 72% 12%,#fff6,transparent),radial-gradient(1.5px 1.5px at 85% 64%,#fff7,transparent),radial-gradient(1px 1px at 30% 82%,#fff5,transparent),radial-gradient(1px 1px at 8% 60%,#fff6,transparent),radial-gradient(1.5px 1.5px at 44% 92%,#fff5,transparent),radial-gradient(1px 1px at 93% 26%,#fff6,transparent)}
+.attesa{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:2rem;background:#0b1326;color:var(--tenue);z-index:2;text-wrap:balance}
+
+#meteo{grid-column:1/-1;background:var(--blu);padding:1rem 1.3rem 1.7rem;display:grid;grid-template-columns:auto auto minmax(0,1fr) minmax(0,1fr);gap:0 1.7rem;align-items:center}
+#luogo{display:flex;align-items:center;gap:.4rem;max-width:15rem;min-height:44px;margin:-.4rem 0 0 -.6rem;padding:0 .8rem 0 .5rem;border:0;border-radius:.5rem;background:var(--chiaro);color:#fff;font:600 1.1rem Figtree,system-ui,sans-serif;cursor:pointer}
+#luogo svg{width:1.3em;flex:none;color:var(--sole)}#nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ora{font:3.9rem/1.08 Marcellus,Georgia,serif;font-variant-numeric:tabular-nums;margin-top:.3rem}
+#data{font-weight:600}#data::first-letter{text-transform:uppercase}
+#sole,#altro,#oggi,.quando{color:var(--tenue)}
+.adesso{display:grid;grid-template-columns:auto 1fr;gap:0 .9rem;align-items:center;max-width:17rem}
+.adesso>div{grid-column:1/-1}
+#segno{width:5.2rem;height:5.2rem}#segno svg,.icona svg{display:block;width:100%;height:100%}
+#gradi{font:5.2rem/1 Marcellus,Georgia,serif}
+#cielo{font-weight:600;font-size:1.25rem}#altro{font-size:.92rem}#nota{color:var(--sole);font-size:.92rem}
+.fila{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center}
+.fila li{display:grid;justify-items:center;align-content:start;gap:.1rem;white-space:nowrap}
+.icona{width:3.1rem;height:3.1rem}.quando{font-size:.95rem}.fila b{font-size:1.35rem;line-height:1.2;font-weight:600}.fila small{display:block;font-size:1rem;font-weight:400;color:var(--tenue)}
+.pioggia{color:#8cc4ff;min-height:1.35em}
+.fonte{position:absolute;right:1.3rem;bottom:.35rem;font-size:max(11px,.72rem);color:#9db8d9}.fonte a{color:inherit}
+
+/* schermo in verticale: i tre riquadri uno sotto l'altro */
+@media(orientation:portrait){
+  main{grid-template:minmax(0,1fr) minmax(0,1fr) auto/minmax(0,1fr)}
+  #meteo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.1rem 1.7rem}.adesso{max-width:none}
+}
+@media(max-width:600px){.fila{grid-column:1/-1}#meteo{padding:.8rem 1rem 1.7rem;gap:.7rem 1rem}#ora{font-size:2.9rem}#gradi{font-size:3.4rem}#segno{width:3.4rem;height:3.4rem}#altro{display:none}.icona{width:2.3rem;height:2.3rem}.fila b{font-size:1.1rem}}
+
+dialog{border:0;border-radius:.8rem;padding:1.4rem;width:min(34rem,calc(100% - 2rem));max-height:88vh;overflow:auto;background:var(--blu);color:#fff;margin-top:5vh}
+dialog::backdrop{background:#060a15cc}
+h2{font:1.8rem/1.1 Marcellus,Georgia,serif;margin-bottom:.8rem}
+#cerca{width:100%;min-height:3rem;padding:0 .9rem;font:max(16px,1.15rem) Figtree,system-ui,sans-serif;border:0;border-radius:.5rem;background:#fff;color:#14243a;color-scheme:light}
+#esito{margin:.7rem 0;color:var(--tenue)}
+#trovati button,#chiudi{width:100%;min-height:3rem;padding:.5rem .9rem;margin-bottom:.4rem;border:0;border-radius:.5rem;background:var(--chiaro);color:#fff;font:600 1.1rem Figtree,system-ui,sans-serif;text-align:left;cursor:pointer}
+#trovati small{display:block;font-size:.9rem;font-weight:400;color:var(--tenue)}
+#chiudi{width:auto;background:none;color:var(--tenue);margin:.3rem 0 0 -.9rem}
+:focus-visible{outline:3px solid var(--sole);outline-offset:2px}
+
+/* nomi sul globo, come nell'app di partenza */
+.et{pointer-events:none;white-space:nowrap;transform:translateY(-50%);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fffc;color:#1b1f2a;font:400 12px/1 Figtree,sans-serif}
+.et.stato{font-weight:600;letter-spacing:.02em}.et.stato.g{font-size:14px}
+.et.pt{width:0;height:0;overflow:visible}
+.et.pt i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border:1.5px solid #1b1f2a;background:#fff;border-radius:50%}
+.et.pt span{position:absolute;left:7px;top:-.55em;line-height:1.1}
+.et.vetta i{border:0;background:none;border-radius:0;width:0;height:0;left:-5px;top:-5px;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #5a3415}
+.et.vetta.depr i{border-bottom:0;border-top:8px solid #2f6db0;top:-4px}
+.et.mare{font-style:italic;color:#163f73;text-shadow:0 0 3px #e8f2ff,0 0 6px #e8f2ffcc}.et.mare.oc{font-size:14px;letter-spacing:.1em}
+.et.reg{font-style:italic;color:#5a3415}.et.vetta small{color:#5a3415;margin-left:3px;font-size:11px}
+.et.acqua{font-style:italic;color:#1f5a99}.et.citta i,.et.acqua.pt i{left:-3px;top:-3px;width:6px;height:6px}
+.et.qui{font:600 15px/1 Figtree,sans-serif;color:#fff;text-shadow:0 0 3px #7a0f0a,0 0 3px #7a0f0a,0 0 6px #7a0f0a;z-index:5}
+.et.qui i{left:-7px;top:-7px;width:14px;height:14px;border:2.500px solid #fff;background:#e0301e}.et.qui span{left:11px}
+#etsole{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#etsole span{position:absolute;left:0;top:0;font:600 14px/1 Figtree,sans-serif;color:#f6e3a8;text-shadow:0 0 3px #0b1326,0 0 7px #0b1326;white-space:nowrap}

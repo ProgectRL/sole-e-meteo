@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sole e meteo</title>
+<meta name="description" content="Schermata per tablet: globo terrestre, tempio solare e previsioni del tempo per il luogo scelto.">
+<link rel="icon" type="image/png" href="icone/icona-192.png">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1326">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sole e meteo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<main>
+  <section id="globo-stage" class="scena" aria-label="Globo terrestre">
+    <div class="stelle"></div><div id="globo"></div><div id="etsole" aria-hidden="true"></div>
+    <p class="attesa" id="attesa-globo">Carico il globo…</p>
+  </section>
+  <section id="tempio-stage" class="scena" aria-label="Tempio solare">
+    <p class="attesa" id="attesa-tempio">Preparo il tempio…</p>
+    <p class="attesa" id="fuori" hidden>Il tempio solare è disegnato per i luoghi fra l'equatore e 60° nord.</p>
+  </section>
+  <section id="meteo" aria-label="Previsioni del tempo">
+    <div class="tempo">
+      <button id="luogo" type="button" aria-label="Cambia luogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z" fill="currentColor"/></svg><span id="nome"></span></button>
+      <p id="ora"></p><p id="data"></p><p id="sole"></p>
+    </div>
+    <div class="adesso">
+      <span id="segno"></span><p id="gradi"></p>
+      <div><p id="cielo" role="status"></p><p id="oggi"></p><p id="altro"></p><p id="nota"></p></div>
+    </div>
+    <ol id="ore" class="fila" aria-label="Prossime ore"></ol>
+    <ol id="giorni" class="fila" aria-label="Prossimi giorni"></ol>
+    <p class="fonte">Meteo: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>
+  </section>
+</main>
+<dialog id="scelta" aria-labelledby="titolo-scelta">
+  <h2 id="titolo-scelta">Scegli il luogo</h2>
+  <form id="modulo"><input id="cerca" type="search" placeholder="Comune o città" aria-label="Comune o città" autocomplete="off" enterkeyhint="search"></form>
+  <p id="esito" role="status"></p>
+  <ul id="trovati"></ul>
+  <button id="chiudi" type="button">Chiudi</button>
+</dialog>
+<script src="vendor/globe.gl.min.js"></script>
+<script src="vendor/d3-array.min.js"></script>
+<script src="vendor/d3-geo.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

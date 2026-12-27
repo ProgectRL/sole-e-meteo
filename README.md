@@ -10,9 +10,13 @@ L'unica scelta è il luogo: si tocca il nome nel riquadro delle previsioni e si 
 
 ## Sul tablet
 
-Aprila in Chrome, poi menu e «Aggiungi a schermata Home»: dall'icona parte a tutto schermo. L'app chiede al sistema di tenere acceso lo schermo; se si spegne lo stesso, togli il risparmio energetico o allunga lo spegnimento nelle impostazioni.
+Aprila in Chrome e tocca «Installa»: dall'icona parte a tutto schermo. L'app chiede al sistema di tenere acceso lo schermo; se si spegne lo stesso, togli il risparmio energetico o allunga lo spegnimento nelle impostazioni.
 
 Globo e tempio si girano e si ingrandiscono con le dita; dopo un minuto senza tocchi tornano da soli al loro posto. Senza rete continuano a funzionare, e le previsioni mostrano l'ultimo aggiornamento.
+
+## Installazione e aggiornamenti
+
+Al primo accesso l'app propone di installarsi; dopo, il tasto resta nella finestra del luogo, dove c'è anche il numero di versione con «Cerca aggiornamenti». L'app controlla da sola all'avvio e ogni ora: quando trova una versione nuova la scarica e mostra il tasto «Aggiorna».
 
 ## Pubblicare su GitHub Pages
 
@@ -22,7 +26,7 @@ Settings → Pages → Deploy from a branch → `main`, cartella `/ (root)`.
 
 Nessuna compilazione. Per provarla: `python3 -m http.server 8000`, poi `http://localhost:8000`. Prove: `npm test` (Node 20 o successivo).
 
-Dopo ogni modifica lancia `npm run versione`: aggiorna l'impronta in `sw.js`, da cui il tablet capisce che c'è una versione nuova e si ricarica.
+Per pubblicare una versione nuova: aumenta `version` in `package.json` (è l'unico posto), lancia `npm run versione`, poi `npm test`. Il comando aggiorna `versione.js` e l'impronta in `sw.js`, da cui il tablet capisce che c'è un aggiornamento.
 
 | File | Contenuto |
 |---|---|

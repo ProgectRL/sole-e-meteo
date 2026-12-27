@@ -1,6 +1,7 @@
 // Schermata per tablet: un solo luogo comanda globo, tempio e previsioni.
 import { sole, istante, oraSolare, oraAlba } from './sole.js';
 import * as meteo from './meteo.js';
+import { NUMERO } from './versione.js';
 
 const $ = id => document.getElementById(id);
 const PREDEFINITO = { nome: 'Val Chero', dove: 'Piacenza, Italia', lat: 44.79, lon: 9.72, tz: 'Europe/Rome' };
@@ -65,7 +66,7 @@ function applica() {
   if (tempio) $('fuori').hidden = tempio.vaiA(luogo);
 }
 function scegli(l) { luogo = l; errore = false; scrivi('solemeteo-luogo', l); $('scelta').close(); applica(); }
-$('luogo').onclick = () => { $('cerca').value = ''; $('trovati').textContent = ''; $('esito').textContent = `Ora: ${[luogo.nome, luogo.dove].filter(Boolean).join(', ')}`; $('scelta').showModal(); $('cerca').focus(); };
+$('luogo').onclick = () => { $('cerca').value = ''; $('trovati').textContent = ''; $('esito').textContent = `Ora: ${[luogo.nome, luogo.dove].filter(Boolean).join(', ')}`; $('stato').textContent = pronta ? 'C\'è una versione nuova.' : ''; $('scelta').showModal(); $('cerca').focus(); };
 $('chiudi').onclick = () => $('scelta').close();
 let attesa = 0, ricerca = 0;
 async function cerca() {
@@ -102,8 +103,50 @@ addEventListener('online', aggiorna);
 // se la scheda grafica perde le immagini (capita sui dispositivi accesi a lungo) si riparte
 addEventListener('webglcontextlost', () => setTimeout(() => location.reload(), 5000), true);
 
+// ---------- installazione ----------
+const installata = () => ['fullscreen', 'standalone'].some(m => matchMedia(`(display-mode: ${m})`).matches) && !document.fullscreenElement || navigator.standalone === true;
+const apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/** Proposta di installazione: con il tasto dove il browser lo permette, altrimenti con le istruzioni. */
+function proponi() {
+  $('testo-invito').textContent = window.invito ? 'L\'app avrà la sua icona, si aprirà a tutto schermo e funzionerà anche senza rete.'
+    : apple ? 'In Safari tocca Condividi, poi «Aggiungi alla schermata Home».' : 'Apri il menu del browser (i tre puntini) e tocca «Installa app» o «Aggiungi a schermata Home».';
+  $('installa').hidden = !window.invito; $('non-ora').textContent = window.invito ? 'Non ora' : 'Ho capito';
+  if (!$('invito').open) $('invito').showModal();
+}
+const primaVolta = () => { if (!installata() && !leggi('solemeteo-invito') && !$('scelta').open) proponi(); };
+$('installa-qui').hidden = installata();
+$('installa-qui').onclick = () => { $('scelta').close(); proponi(); };
+$('installa').onclick = async () => { const i = window.invito; if (!i) return; window.invito = null; $('invito').close(); try { await i.prompt(); } catch (e) { console.warn('installazione', e); } }; // un invito vale una volta sola
+$('non-ora').onclick = () => $('invito').close();
+$('invito').addEventListener('close', () => scrivi('solemeteo-invito', true)); // proposto una volta; poi resta il tasto nella finestra del luogo
+addEventListener('appinstalled', () => { window.invito = null; $('installa-qui').hidden = true; if ($('invito').open) $('invito').close(); });
+// si aspetta l'invito del browser; se non arriva, dopo qualche secondo si danno le istruzioni
+if (window.invito) primaVolta(); else { addEventListener('invito', () => { if ($('invito').open) proponi(); else primaVolta(); }); setTimeout(primaVolta, apple ? 1500 : 8000); }
+
+// ---------- versione e aggiornamenti ----------
+$('numero').textContent = NUMERO;
+let registro = null, pronta = null, voluto = false;
+const chiediNumero = w => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data); setTimeout(ok, 2000, ''); w.postMessage('numero', [c.port2]); });
+async function nuova(w) {
+  pronta = w; const n = await chiediNumero(w); if (pronta !== w) return;
+  $('aggiorna').textContent = n && n !== NUMERO ? `Aggiorna alla versione ${n}` : 'Aggiorna l\'app'; $('aggiorna').hidden = false; $('stato').textContent = 'C\'è una versione nuova.';
+}
+$('aggiorna').onclick = () => { if (!pronta) return; voluto = true; $('aggiorna').disabled = true; $('aggiorna').textContent = 'Aggiorno…'; pronta.postMessage('aggiorna'); };
+function segui(w) { w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) nuova(w); if (w.state === 'redundant' && w !== pronta) $('stato').textContent = 'Aggiornamento non riuscito: riprova.'; }); }
+async function controlla(aMano) {
+  if (!registro) { if (aMano) $('stato').textContent = 'Aggiornamenti non disponibili in questo browser.'; return; }
+  if (aMano) $('stato').textContent = 'Controllo…';
+  try {
+    await registro.update();
+    if (aMano) $('stato').textContent = registro.waiting ? 'C\'è una versione nuova.' : registro.installing ? 'Scarico la versione nuova…' : 'Hai già la versione più recente.';
+  } catch { if (aMano) $('stato').textContent = 'Controllo non riuscito: serve la connessione.'; }
+}
+$('controlla').onclick = () => controlla(true);
 if ('serviceWorker' in navigator) {
-  const aveva = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js').then(r => setInterval(() => r.update().catch(() => {}), 6 * 36e5)).catch(() => {});
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (aveva) location.reload(); }); // versione nuova pubblicata
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (voluto) location.reload(); });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => {
+    registro = r; r.addEventListener('updatefound', () => segui(r.installing));
+    if (r.waiting && navigator.serviceWorker.controller) nuova(r.waiting); else segui(r.installing);
+    setInterval(() => controlla(), 36e5); addEventListener('online', () => controlla());
+  }).catch(e => console.warn('service worker', e));
 }

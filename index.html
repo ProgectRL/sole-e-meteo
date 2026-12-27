@@ -14,6 +14,10 @@
 <meta name="apple-mobile-web-app-title" content="Sole e meteo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="stile.css">
+<script>
+// l'invito del browser puo' arrivare prima di app.js: si tiene da parte
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.invito = e; dispatchEvent(new Event('invito')); });
+</script>
 </head>
 <body>
 <main>
@@ -45,7 +49,18 @@
   <p id="esito" role="status"></p>
   <ul id="trovati"></ul>
   <button id="chiudi" type="button">Chiudi</button>
+  <footer id="app-info">
+    <p>Versione <b id="numero"></b></p><p id="stato" role="status"></p>
+    <button id="controlla" type="button">Cerca aggiornamenti</button>
+    <button id="installa-qui" type="button" hidden>Installa l'app</button>
+  </footer>
 </dialog>
+<dialog id="invito" aria-labelledby="titolo-invito">
+  <h2 id="titolo-invito">Installa Sole e meteo</h2>
+  <p id="testo-invito"></p>
+  <div class="tasti"><button id="installa" type="button" class="si">Installa</button><button id="non-ora" type="button">Non ora</button></div>
+</dialog>
+<button id="aggiorna" type="button" class="si" hidden></button>
 <script src="vendor/globe.gl.min.js"></script>
 <script src="vendor/d3-array.min.js"></script>
 <script src="vendor/d3-geo.min.js"></script>

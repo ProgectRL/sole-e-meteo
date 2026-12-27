@@ -49,6 +49,12 @@ h2{font:1.8rem/1.1 Marcellus,Georgia,serif;margin-bottom:.8rem}
 #trovati button,#chiudi{width:100%;min-height:3rem;padding:.5rem .9rem;margin-bottom:.4rem;border:0;border-radius:.5rem;background:var(--chiaro);color:#fff;font:600 1.1rem Figtree,system-ui,sans-serif;text-align:left;cursor:pointer}
 #trovati small{display:block;font-size:.9rem;font-weight:400;color:var(--tenue)}
 #chiudi{width:auto;background:none;color:var(--tenue);margin:.3rem 0 0 -.9rem}
+#app-info{display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:center;margin-top:.8rem;padding-top:.8rem;border-top:1px solid #ffffff2e;color:var(--tenue)}#app-info b{color:#fff}
+#stato{flex:1 1 8rem}
+#app-info button,.tasti button,.si{min-height:3rem;padding:.4rem 1.1rem;border:0;border-radius:.5rem;background:var(--chiaro);color:#fff;font:600 1rem Figtree,system-ui,sans-serif;cursor:pointer}
+.tasti{display:flex;gap:.6rem;margin-top:1.2rem}#invito p{font-size:1.1rem}
+button.si,.tasti .si{background:var(--sole);color:#172a45}
+#aggiorna{position:fixed;left:50%;top:calc(1rem + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:10;font-size:1.15rem;box-shadow:0 4px 18px #000a}
 :focus-visible{outline:3px solid var(--sole);outline-offset:2px}
 
 /* nomi sul globo, come nell'app di partenza */

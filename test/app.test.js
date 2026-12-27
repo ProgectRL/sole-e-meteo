@@ -7,6 +7,8 @@ const leggi = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 test('sw.js ha la versione dei file attuali (altrimenti: npm run versione)', () => {
   const { scritta, giusta } = impronta(); assert.equal(scritta, giusta);
+  const { version } = JSON.parse(leggi('package.json'));
+  for (const f of ['versione.js', 'sw.js']) assert.ok(leggi(f).includes(`const NUMERO = '${version}'`), f);
 });
 test('ogni file che la pagina carica e\' conservato per l\'uso senza rete', () => {
   const { file } = impronta(), usati = new Set();

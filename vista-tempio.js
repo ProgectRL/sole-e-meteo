@@ -87,9 +87,28 @@ function disegna() {
   if (!dati) return;
   disegnaCielo(); cielo.position.copy(cam.position); stelle.position.copy(cam.position); ren.render(scena, cam);
 }
-/** Punto di vista del panorama, da sud; sugli schermi stretti ci si allontana. */
-function panorama(subito = calmo) {
-  const a = new T.Vector3(0, 0, .5), da = new T.Vector3(8, 16, 25).sub(a).multiplyScalar(Math.max(1.12, 1.36 / cam.aspect)).add(a);
+/** Vista dall'alto, appena inclinata da sud: la piu' vicina in cui stanno tutta la piazza e tutto l'arco del sole di oggi. */
+const INCLINAZIONE = 14, prova = new T.PerspectiveCamera();
+function inquadra() {
+  const q = oraSolare(Date.now(), luogo.lon), d = sole(Date.now()).decl, a0 = oraAlba(luogo.lat, d, 0), punti = [];
+  for (let az = 0; az < 360; az += 10) punti.push(polare(az, R + 1.6), polare(az, R + .5, MISURE.ALT + MISURE.ARCH));
+  for (let i = 0; i <= 40; i++) { const v = new T.Vector3(...altAz(luogo.lat, d, a0 + (24 - 2 * a0) * i / 40).dir).multiplyScalar(21.7); v.y += dati.h; punti.push(v); }
+  prova.fov = cam.fov; prova.aspect = cam.aspect; prova.updateProjectionMatrix();
+  const verso = new T.Vector3(0, Math.cos(INCLINAZIONE * RAD), Math.sin(INCLINAZIONE * RAD)), a = new T.Vector3(), p = new T.Vector3();
+  for (let dist = 30; ; dist += .5) {
+    let y0, y1, x;
+    for (let k = 0; k < 6; k++) { // si sposta il centro finche' il margine sopra e sotto e' uguale
+      prova.position.copy(verso).multiplyScalar(dist).add(a); prova.lookAt(a); prova.updateMatrixWorld(); y0 = 9; y1 = -9; x = 0;
+      for (const o of punti) { p.copy(o).project(prova); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); x = Math.max(x, Math.abs(p.x)); }
+      a.z -= (y0 + y1) / 2 * dist * Math.tan(cam.fov / 2 * RAD);
+    }
+    if ((x < .96 && y0 > -.96 && y1 < .96) || dist >= 88) return { giorno: q.giorno, a, da: prova.position.clone() };
+  }
+}
+let casa = true, giornoVista = 0; // casa: la vista e' quella fissa, non girata con le dita
+function torna(subito = calmo) {
+  if (!dati) return;
+  const { giorno, a, da } = inquadra(); giornoVista = giorno; casa = true;
   volo = { da0: cam.position.clone(), a0: orb.target.clone(), da, a, t: subito ? 1 : 0 }; sveglia(subito ? 200 : 1800);
 }
 
@@ -107,12 +126,12 @@ function giro(t) {
   if (volo || t < fine) requestAnimationFrame(giro); else gira = false;
 }
 orb.addEventListener('change', () => { sporco = true; sveglia(600); });
-orb.addEventListener('start', () => { volo = null; clearTimeout(ritorno); });
-orb.addEventListener('end', () => { clearTimeout(ritorno); ritorno = setTimeout(panorama, 60000); sveglia(1500); }); // dopo un minuto si torna al panorama
+orb.addEventListener('start', () => { volo = null; casa = false; clearTimeout(ritorno); });
+orb.addEventListener('end', () => { clearTimeout(ritorno); ritorno = setTimeout(torna, 60000); sveglia(1500); }); // dopo un minuto si torna alla vista fissa
 
 new ResizeObserver(() => {
   const w = vista.clientWidth, h = vista.clientHeight; if (!w || !h) return;
-  cam.aspect = w / h; cam.updateProjectionMatrix(); ren.setSize(w, h, false); panorama(true); disegna();
+  cam.aspect = w / h; cam.updateProjectionMatrix(); ren.setSize(w, h, false); torna(true); disegna();
 }).observe(vista);
 
 /** Il tempio e' disegnato per le latitudini da 0 a 60 gradi nord, come nell'app di partenza. */
@@ -120,6 +139,9 @@ export const possibile = l => l.lat >= 0 && l.lat <= 60;
 export function vaiA(l) {
   luogo = l;
   if (!possibile(l)) { dati = null; return false; }
-  dati = tempio.costruisci(l.lat); sporco = true; sveglia(200); return true;
+  dati = tempio.costruisci(l.lat); sporco = true; torna(true); return true;
 }
-export function adesso() { sporco = true; sveglia(100); }
+export function adesso() {
+  sporco = true; sveglia(100);
+  if (dati && casa && oraSolare(Date.now(), luogo.lon).giorno !== giornoVista) torna(true); // l'arco cambia ogni giorno
+}

@@ -30,7 +30,7 @@ main>section{border-radius:.7rem;overflow:hidden;position:relative}
 #cielo{font-weight:600;font-size:1.25rem}#altro{font-size:.92rem}#nota{color:var(--sole);font-size:.92rem}
 .fila{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center}
 .fila li{display:grid;justify-items:center;align-content:start;gap:.1rem;white-space:nowrap}
-.icona{width:3.1rem;height:3.1rem}.quando{font-size:.95rem}.fila b{font-size:1.35rem;line-height:1.2;font-weight:600}.fila small{display:block;font-size:1rem;font-weight:400;color:var(--tenue)}
+.icona{width:3.1rem;height:3.1rem}.quando{font-size:.95rem}#giorni .quando{font-size:.86rem}.fila b{font-size:1.35rem;line-height:1.2;font-weight:600}.fila small{display:block;font-size:1rem;font-weight:400;color:var(--tenue)}
 .pioggia{color:#8cc4ff;min-height:1.35em}
 .fonte{position:absolute;right:1.3rem;bottom:.35rem;font-size:max(11px,.72rem);color:#9db8d9}.fonte a{color:inherit}
 

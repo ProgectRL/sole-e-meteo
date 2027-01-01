@@ -1,7 +1,7 @@
 // Conserva l'app sul dispositivo, cosi' si apre anche senza rete.
 // VERSIONE e' l'impronta dei file: dopo ogni modifica lancia "npm run versione", altrimenti chi ha l'app resta alla vecchia.
-const VERSIONE = 'solemeteo-6efac7c550';
-const NUMERO = '1.2.0';
+const VERSIONE = 'solemeteo-aa2684baf2';
+const NUMERO = '1.2.1';
 const FILE = ['./', 'versione.js', 'stile.css', 'app.js', 'meteo.js', 'omino.js', 'globo.js', 'vista-tempio.js', 'sole.js', 'tempio.js',
   'lib/three.module.min.js', 'lib/three.core.min.js', 'lib/OrbitControls.js',
   'vendor/globe.gl.min.js', 'vendor/d3-array.min.js', 'vendor/d3-geo.min.js', 'vendor/topojson-client.min.js',
